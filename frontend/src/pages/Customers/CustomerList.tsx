@@ -15,7 +15,7 @@ export const CustomerList: React.FC = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Customers</h1>
         <Link to="/customers/new">
-          <Button variant="primary">Add New Customer</Button>
+          <Button variant="primary">New Customer</Button>
         </Link>
       </div>
 
@@ -64,6 +64,13 @@ export const CustomerList: React.FC = () => {
                       <Link to={`/customers/${customer.id}`}>
                         <Button variant="outline" size="sm">
                           View
+                        </Button>
+                      </Link>
+                    </td>
+                    <td className="py-3 px-4">
+                      <Link to={`/customers/${customer.id}/edit`}>
+                        <Button variant="outline" size="sm">
+                          Edit
                         </Button>
                       </Link>
                     </td>
