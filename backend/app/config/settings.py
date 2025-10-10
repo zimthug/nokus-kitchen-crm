@@ -51,7 +51,9 @@ class Settings(BaseSettings):
 
     BACKEND_CORS_ORIGINS: Annotated[
         list[AnyUrl] | str, BeforeValidator(parse_cors)
-    ] = []
+    ] = [
+        "http://localhost:5173"
+    ]
 
     PROJECT_NAME: str
     SENTRY_DSN: HttpUrl | None = None

@@ -47,7 +47,6 @@ class BaseRepository(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
 
     async def update(
         self,
-        db: AsyncSession,
         *,
         db_obj: ModelType,
         obj_in: UpdateSchemaType | dict[str, Any]
@@ -60,17 +59,17 @@ class BaseRepository(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         else:
             update_data = obj_in.dict(exclude_unset=True)
 
-        await db.execute(
+        await self.db.execute(
             update(self.model).where(self.model.id == db_obj.id).values(**update_data)
         )
-        await db.commit()
+        await self.db.commit()
         # Refresh the object to get updated values
-        await db.refresh(db_obj)
+        await self.db.refresh(db_obj)
         return db_obj
 
-    async def delete(self, db: AsyncSession, *, id: Any) -> None:
+    async def delete(self, *, id: Any) -> None:
         """
         Delete a record.
         """
-        await db.execute(delete(self.model).where(self.model.id == id))
-        await db.commit()
+        await self.db.execute(delete(self.model).where(self.model.id == id))
+        await self.db.commit()

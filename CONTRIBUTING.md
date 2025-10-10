@@ -34,3 +34,13 @@ Here is the command to run the backend project. We run from the backend folder.
 ```bash
 fastapi dev app\\main.py
 ```
+
+
+## Frontend Project
+
+This is a React project
+
+### Executing the code
+```bash
+npm run dev
+```
