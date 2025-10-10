@@ -6,7 +6,6 @@ from typing import Annotated, Any, Literal
 from pydantic import (
     AnyUrl,
     BeforeValidator,
-    HttpUrl,
     PostgresDsn,
     computed_field,
     model_validator,
@@ -56,13 +55,13 @@ class Settings(BaseSettings):
     ]
 
     PROJECT_NAME: str
-    SENTRY_DSN: HttpUrl | None = None
-    DATABASE_URL: PostgresDsn | None = None
+    SENTRY_DSN: str | None = None
+    DATABASE_URI: str | None = None
 
     @computed_field  # type: ignore[misc]
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> PostgresDsn:
-        return self.DATABASE_URL  # type: ignore
+        return "postgresql+asyncpg://" + self.DATABASE_URI  # type: ignore
 
     SUPERUSER_EMAIL: str
     SUPERUSER_USERNAME: str

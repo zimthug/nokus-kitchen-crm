@@ -7,7 +7,7 @@ from fastapi import Depends
 from config.settings import settings
 
 
-engine = create_async_engine(str(settings.SQLALCHEMY_DATABASE_URI))
+engine = create_async_engine(settings.SQLALCHEMY_DATABASE_URI)
 async_session_maker = sessionmaker(
     engine, class_=AsyncSession, expire_on_commit=False
 )
