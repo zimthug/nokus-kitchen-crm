@@ -46,6 +46,34 @@ export const useCustomers = () => {
     }
   }, []);
 
+  const updateCustomer = useCallback(async (id: string, customerData: CustomerFormData): Promise<Customer> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(`${API_BASE_URL}/customers/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(customerData),
+      });
+      if (!response.ok) throw new Error('Failed to update customer');
+      const updatedCustomer = await response.json();
+      
+      // Update the customer in the local state
+      setCustomers(prev => prev.map(customer => 
+        customer.id === id ? { ...updatedCustomer, id } : customer
+      ));
+      
+      return updatedCustomer;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const getCustomer = useCallback(async (id: string): Promise<Customer> => {
     const response = await fetch(`${API_BASE_URL}/customers/${id}`);
     if (!response.ok) throw new Error('Failed to fetch customer');
@@ -63,6 +91,7 @@ export const useCustomers = () => {
     loading,
     error,
     createCustomer,
+    updateCustomer,
     getCustomer,
     refetch: fetchCustomers,
   };

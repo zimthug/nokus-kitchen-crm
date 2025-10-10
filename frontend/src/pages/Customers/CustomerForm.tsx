@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useCustomers } from '../../hooks/useCustomers';
 import type { CustomerFormData } from '../../types/customer';
 import { Card } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
 
 export const CustomerForm: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { createCustomer, loading } = useCustomers();
+  const { createCustomer, updateCustomer, getCustomer, loading } = useCustomers();
   
   const [formData, setFormData] = useState<CustomerFormData>({
     first_name: '',
@@ -19,6 +20,38 @@ export const CustomerForm: React.FC = () => {
     status: 'prospect',
     notes: ''
   });
+  const [isLoadingCustomer, setIsLoadingCustomer] = useState(false);
+
+  const isEditMode = Boolean(id);
+
+  // Load customer data when in edit mode
+  useEffect(() => {
+    const loadCustomer = async () => {
+      if (!id) return;
+
+      try {
+        setIsLoadingCustomer(true);
+        const customer = await getCustomer(id);
+        setFormData({
+          first_name: customer.first_name || '',
+          last_name: customer.last_name || '',
+          email: customer.email || '',
+          phone_no: customer.phone_no || '',
+          mobile_no: customer.mobile_no || '',
+          address: customer.address || '',
+          status: customer.status || 'prospect',
+          notes: customer.notes || ''
+        });
+      } catch (error) {
+        console.error('Failed to load customer:', error);
+        navigate('/customers');
+      } finally {
+        setIsLoadingCustomer(false);
+      }
+    };
+
+    loadCustomer();
+  }, [id, getCustomer, navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -30,19 +63,54 @@ export const CustomerForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
     try {
-      await createCustomer(formData);
-      navigate('/customers');
+      if (isEditMode && id) {
+        await updateCustomer(id, formData);
+        navigate(`/customers/${id}`);
+      } else {
+        await createCustomer(formData);
+        navigate('/customers');
+      }
     } catch (error) {
       // Error is handled in the hook
     }
   };
 
+  const getTitle = () => {
+    if (isEditMode) {
+      return `Edit Customer`;
+    }
+    return `Add New Customer`;
+  };
+
+  const getDescription = () => {
+    if (isEditMode) {
+      return `Update customer profile information`;
+    }
+    return `Create a new customer profile`;
+  };
+
+  const getSubmitButtonText = () => {
+    if (loading) {
+      return isEditMode ? 'Updating...' : 'Creating...';
+    }
+    return isEditMode ? 'Update Customer' : 'Create Customer';
+  };
+
+  if (isEditMode && isLoadingCustomer) {
+    return (
+      <div className="p-8">
+        <div className="text-center">Loading customer data...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-8">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Add New Customer</h1>
-        <p className="text-gray-600">Create a new customer profile</p>
+        <h1 className="text-3xl font-bold text-gray-900">{getTitle()}</h1>
+        <p className="text-gray-600">{getDescription()}</p>
       </div>
 
       <Card>
@@ -132,7 +200,6 @@ export const CustomerForm: React.FC = () => {
                 onChange={handleChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
               >
-                <option value="" selected>Select Status</option>
                 <option value="prospect">Prospect</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -149,7 +216,8 @@ export const CustomerForm: React.FC = () => {
               name="address"
               value={formData.address}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              rows={3}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-vertical"
             />
           </div>
 
@@ -169,9 +237,19 @@ export const CustomerForm: React.FC = () => {
 
           <div className="flex gap-4 pt-4">
             <Button type="submit" variant="primary" disabled={loading}>
-              {loading ? 'Creating...' : 'Create Customer'}
+              {getSubmitButtonText()}
             </Button>
-            <Button type="button" variant="outline" onClick={() => navigate('/customers')}>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => {
+                if (isEditMode && id) {
+                  navigate(`/customers/${id}`);
+                } else {
+                  navigate('/customers');
+                }
+              }}
+            >
               Cancel
             </Button>
           </div>

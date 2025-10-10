@@ -72,7 +72,7 @@ export const CustomerDetail: React.FC = () => {
           {customer.address && (
             <Card>
               <h2 className="text-xl font-semibold text-gray-900 mb-4">Address</h2>
-              <p className="text-gray-900">{customer.address}</p>
+              <p className="text-gray-900 whitespace-pre-wrap">{customer.address}</p>
             </Card>
           )}
 
@@ -88,9 +88,13 @@ export const CustomerDetail: React.FC = () => {
           <Card>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
             <div className="space-y-3">
-              <Button variant="primary" className="w-full">
+                <Button
+                variant="primary"
+                className="w-full"
+                onClick={() => navigate(`/customers/${id}/edit`)}
+                >
                 Edit Customer
-              </Button>
+                </Button>
               <Button variant="outline" className="w-full">
                 Send Email
               </Button>

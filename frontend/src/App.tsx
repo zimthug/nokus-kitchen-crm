@@ -21,6 +21,7 @@ function App() {
               <Route path="/customers" element={<CustomerList />} />
               <Route path="/customers/new" element={<CustomerForm />} />
               <Route path="/customers/:id" element={<CustomerDetail />} />
+              <Route path="/customers/:id/edit" element={<CustomerForm />} />
             </Routes>
           </main>
         </div>
