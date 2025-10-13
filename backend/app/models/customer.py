@@ -3,6 +3,7 @@ from sqlmodel import SQLModel, Field
 from pydantic import EmailStr
 from sqlalchemy.dialects.postgresql import TEXT
 from .base import BaseIdAndTimestampsModel
+from .event import Event
 
 
 class CustomerStatus(str, enum.Enum):
@@ -33,3 +34,8 @@ class CustomerCreate(CustomerBase):
 
 class CustomerUpdate(CustomerBase):
     pass
+
+
+class CustomerEvent(SQLModel):
+    customer: Customer
+    events: list[Event] = []

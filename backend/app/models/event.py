@@ -40,7 +40,6 @@ class EventBase(SQLModel):
     type_id: int = Field(default=None, foreign_key="event_types.id")
     number_of_guests: int | None
     meal_list: dict | None = Field(sa_column=Column(JSONB))
-    customer_id: int = Field(default=None, foreign_key="customers.id")
     contact_name: str | None = None
     contact_email: EmailStr | None = Field(default=None, index=True)
     contact_phone: str | None = Field(default=None, max_length=15)
@@ -50,10 +49,11 @@ class EventBase(SQLModel):
 
 class Event(BaseIdAndTimestampsModel, EventBase, SQLModel, table=True):
     __tablename__ = "events"
+    customer_id: int = Field(default=None, foreign_key="customers.id")
 
 
 class EventCreate(EventBase):
-    pass
+    customer_id: int
 
 
 class EventUpdate(EventBase):
